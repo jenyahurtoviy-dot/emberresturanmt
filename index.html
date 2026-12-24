@@ -155,6 +155,8 @@ nav{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:#0A
 .hero.rdy .cap>*{transform:none}
 .hero.rdy .cap>:nth-child(1){transition-delay:.2s!important}.hero.rdy .cap>:nth-child(2){transition-delay:.6s!important}
 .hero .cap{transition:opacity .8s ease!important}
+/* тарелки подаются сами при прокрутке */
+.tab{display:none!important}
 </style>
 </head>
 <body>
@@ -203,7 +205,7 @@ const G={rocks:['M18 58H78L74 122H22Z',80,''],coupe:['M12 40H84Q80 76 48 80Q16 7
 function glass(n,i){const[,t,c]=DR[n],[path,top,stem]=G[t],id='g'+i;
 return `<svg class="glass" viewBox="0 0 96 130" aria-hidden="true"><clipPath id="${id}"><path d="${path}"/></clipPath><g clip-path="url(#${id})"><g class="liq"><rect y="${top}" width="96" height="${130-top}" fill="${c}"/><rect y="${top}" width="96" height="4" fill="#fff" opacity=".4"/></g></g><path d="${path} ${stem}" fill="none" stroke="#F4EFE6" stroke-opacity=".7" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let sec='k',fv=false,fp=false,seen,spy;
+let sec='k',fv=false,fp=false,seen,spy,auto;
 const tags=d=>(d[5].includes('v')?'<span class="tg">вегетарианское</span>':'')+(d[5].includes('p')?'<span class="tg">острое</span>':'');
 const price=d=>`<span class="price">${d[4]}<small>лей</small></span>`;
 /* искры */
@@ -217,17 +219,18 @@ function place(){const W=document.documentElement.clientWidth;document.querySele
 function serve(d){const name=d.dataset.dish;if(served.has(name))return;served.add(name);
 const st=d.querySelector('.stage'),t=d.querySelector('.tab'),right=t.classList.contains('r'),r=st.getBoundingClientRect(),from=right?document.documentElement.clientWidth-r.left:-r.right;
 st.classList.add('out');t.classList.add('done');t.disabled=true;
-st.querySelector('.my').animate([{transform:`translateX(${from}px)`},{transform:'none'}],{duration:1200,easing:'cubic-bezier(.45,0,.2,1)'})}
+st.querySelector('.my').animate([{transform:`translateX(${from}px) rotate(${right?5:-5}deg)`},{transform:'none'}],{duration:3200,easing:'cubic-bezier(.35,.05,.2,1)'})}
 addEventListener('resize',place);
 function pour(el){el.querySelector('.liq').animate([{transform:'scaleY(0)'},{transform:'scaleY(1.08)',offset:.8},{transform:'none'}],{duration:1300,delay:200,easing:'ease-out',fill:'backwards'});el.animate([{opacity:0,transform:'translateY(50px)'},{opacity:1,transform:'none'}],{duration:700,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'})}
-function draw(){seen&&seen.disconnect();spy&&spy.disconnect();let out='',nav='',g=0;
+function draw(){seen&&seen.disconnect();spy&&spy.disconnect();auto&&auto.disconnect();let out='',nav='',g=0;
 for(const[k,n]of Object.entries(C[sec])){const L=D.filter(d=>d[0]==sec&&d[1]==k&&(!fv||d[5].includes('v'))&&(!fp||d[5].includes('p')));if(!L.length)continue;
 nav+=`<button type="button" data-c="${k}">${n}</button>`;
 out+=`<div class="cat" id="c-${k}"><h3>${n}</h3><p class="in-t">${INTRO[k]}</p>`+(sec=='k'?L.map(d=>{const x=DS[d[2]];return `<article class="dish wait" data-dish="${d[2]}"><div class="serve"><div class="stage"><span class="mx"><span class="my"><img src="${x.img}" alt="${d[2]}"></span></span></div><button type="button" class="tab" aria-label="Подать: ${d[2]}"><span>Подать</span><i></i></button></div><div class="info"><h4>${d[2]}</h4><div class="nums"><span class="wt">${x.g}</span>${price(d)}</div><p class="lead">${x.text}</p><p class="tale">${x.story}</p><dl class="facts"><div><dt>Вкус</dt><dd>${MORE[d[2]][0]}</dd></div><div><dt>Состав</dt><dd>${x.ing.join(', ')}</dd></div><div><dt>Что налить</dt><dd>${MORE[d[2]][1]}</dd></div></dl><div class="tags">${tags(d)}</div></div></article>`}).join(''):'<div class="drinks">'+L.map(d=>`<article class="drink wait">${glass(d[2],g++)}<div><h4>${d[2]}</h4><div class="nums"><span class="wt">${DR[d[2]][0]}</span>${price(d)}</div><p>${DR[d[2]][3]}</p><div class="tags">${tags(d)}</div></div></article>`).join('')+'</div>')+'</div>'}
 $('#ml').innerHTML=out||'<p style="color:var(--mut);padding:3rem 0">С такими фильтрами ничего нет. Отключите один из них.</p>';$('#jump').innerHTML=nav;
-if(!RM){seen=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;seen.unobserve(el);el.querySelectorAll('.info,.glass,.glass+div').forEach(c=>c.style.visibility='');el.classList.contains('dish')?reveal(el):pour(el)}),{rootMargin:'0px 0px -18% 0px',threshold:.05});document.querySelectorAll('.wait').forEach(el=>{el.querySelectorAll('.info,.glass,.glass+div').forEach(c=>c.style.visibility='hidden');seen.observe(el)});
+{seen=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;seen.unobserve(el);el.querySelectorAll('.info,.glass,.glass+div').forEach(c=>c.style.visibility='');el.classList.contains('dish')?reveal(el):pour(el)}),{rootMargin:'0px 0px -18% 0px',threshold:.05});document.querySelectorAll('.wait').forEach(el=>{el.querySelectorAll('.info,.glass,.glass+div').forEach(c=>c.style.visibility='hidden');seen.observe(el)});
 }
 document.querySelectorAll('.dish').forEach(d=>{if(served.has(d.dataset.dish)){d.querySelector('.stage').classList.add('out');const t=d.querySelector('.tab');t.classList.add('done');t.disabled=true}});place();
+if('IntersectionObserver'in window){auto=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){auto.unobserve(e.target);serve(e.target.closest('.dish'))}}),{rootMargin:'0px 0px -22% 0px',threshold:.3});document.querySelectorAll('.dish').forEach(d=>{if(!served.has(d.dataset.dish))auto.observe(d.querySelector('.serve'))})}else document.querySelectorAll('.dish').forEach(serve);
 spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.querySelectorAll('#jump button').forEach(b=>b.classList.toggle('on','c-'+b.dataset.c==e.target.id))}),{rootMargin:'-35% 0px -60% 0px'});document.querySelectorAll('.cat').forEach(c=>spy.observe(c))}
 let ML=$('#ml');ML.addEventListener('click',e=>{const t=e.target.closest('.tab');if(t)serve(t.closest('.dish'))});
 $('#jump').onclick=e=>{const b=e.target.closest('button');if(b)document.getElementById('c-'+b.dataset.c).scrollIntoView()};
