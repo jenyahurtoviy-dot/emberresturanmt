@@ -386,7 +386,7 @@ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,n
 gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
 const ut=gl.getUniformLocation(pg,'t'),uk=gl.getUniformLocation(pg,'k');let T=0,prev=0;
 const smRes=()=>{const w=Math.max(2,Math.min(600,SMK.clientWidth));SMK.width=w;SMK.height=Math.round(w*SMK.clientHeight/(SMK.clientWidth||1))||w;gl.viewport(0,0,SMK.width,SMK.height)};smRes();addEventListener('resize',smRes);
-smoke=t=>{const dt=Math.min(.05,(t-prev)/1000||0);prev=t;T+=dt*(RM?.35:1+act*1.2);gl.uniform1f(ut,T%600);gl.uniform1f(uk,.55+.55*heat+.35*act);gl.drawArrays(gl.TRIANGLES,0,3)}}
+smoke=t=>{const dt=Math.min(.05,(t-prev)/1000||0);prev=t;T+=dt*(RM?.35:1.8);gl.uniform1f(ut,T%600);gl.uniform1f(uk,.72);gl.drawArrays(gl.TRIANGLES,0,3)}}
 function fr(t){A=requestAnimationFrame(fr);last=t;act*=.95;
 if(fl){const r=sw.getBoundingClientRect(),b=hero.getBoundingClientRect(),x=(r.left+r.width*.55-b.left)/b.width*W,y=(r.top+r.height*.6-b.top)/b.height*H;for(let i=0;i<5;i++)P.push({x:x+r.width*.12*R()/hero.clientWidth*W*4,y:y+(R()-.5)*40,vx:(R()-.2)*2,vy:(R()-.6)*2,l:0,m:22+R()*22,r:20+R()*26,s:R()*9})}
 if(++tick%8==0){tp=Math.min(1,cover()/.38);if(tp>=1&&!done){done=1;tp=1}}
